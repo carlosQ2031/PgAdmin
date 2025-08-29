@@ -2,6 +2,7 @@ package org.example.daoImp;
 
 import org.example.dao.CarroDao;
 import org.example.entity.Carro;
+import org.example.util.DbUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -9,10 +10,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class CarroImpl implements CarroDao {
-    private final String url = "jdbc:postgresql://localhost:5432/demo1";
-    private final String user = "postgres";
-    private final String password = "postgres";
-
 
     @Override
     public Optional<Carro> obtenerCarroById(int id)throws SQLException{
@@ -20,7 +17,7 @@ public class CarroImpl implements CarroDao {
         //Aquí defines la consulta SQL, con un placeholder (?) que luego se reemplaza con un valor.
         String query = "SELECT id, marca, modelo, anio, precio FROM carro WHERE id = ?";
 
-        try(Connection c = DriverManager.getConnection(url,user,password);//<-Abre una conexión hacia la BD con los datos de conexión.
+        try(Connection c = DbUtil.getConnection();//<-Abre una conexión hacia la BD con los datos de conexión.
             PreparedStatement ps = c.prepareStatement(query)){//<-Aqui defines la consulta pero no la ejecutas todavia
             ps.setInt(1,id);//asignas el valor id recibido en los parametros y lo colocas en la query
 
@@ -36,7 +33,7 @@ public class CarroImpl implements CarroDao {
     @Override
     public List<Carro> obtenerCarros() throws Exception{
         String query = "SELECT id, marca, modelo, anio, precio FROM carro ORDER BY id";
-        try(Connection c = DriverManager.getConnection(url, user, password);
+        try(Connection c = DbUtil.getConnection();
             PreparedStatement ps = c.prepareStatement(query);
             ResultSet set = ps.executeQuery()){
 
@@ -51,7 +48,7 @@ public class CarroImpl implements CarroDao {
     @Override
     public Carro crearCarro(Carro carro) throws Exception{
         String query = "INSERT INTO Carro  (marca, modelo, anio, precio) VALUES (?, ?, ?, ?)";
-        try(Connection c = DriverManager.getConnection(url, user, password);
+        try(Connection c = DbUtil.getConnection();
         PreparedStatement ps = c.prepareStatement(query,Statement.RETURN_GENERATED_KEYS)){
 
             ps.setString(1, carro.getMarca());
@@ -73,7 +70,7 @@ public class CarroImpl implements CarroDao {
         String query = "DELETE FROM carro WHERE id = ?";
 
         // Abro la conexión a la base de datos y preparo la consulta
-        try (Connection c = DriverManager.getConnection(url, user, password);
+        try (Connection c = DbUtil.getConnection();
              PreparedStatement ps = c.prepareStatement(query)) {
 
             // Asigno el valor del id al placeholder de la query
@@ -87,7 +84,7 @@ public class CarroImpl implements CarroDao {
     @Override
     public int actualizarCarro(Carro carro) throws Exception{
         String sql = "UPDATE carro SET marca = ?, modelo = ?, anio = ?, precio = ? WHERE id = ?";
-        try(Connection c = DriverManager.getConnection(url, user, password);
+        try(Connection c = DbUtil.getConnection();
         PreparedStatement ps = c.prepareStatement(sql)){
             ps.setString(1, carro.getMarca());
             ps.setString(2, carro.getModelo());
@@ -102,7 +99,7 @@ public class CarroImpl implements CarroDao {
     @Override
     public List<Carro> obtenerPorMarca(String marca) throws Exception {
         String query = "SELECT * FROM carro WHERE marca = ?";
-        try(Connection c = DriverManager.getConnection(url, user, password);
+        try(Connection c = DbUtil.getConnection();
         PreparedStatement ps = c.prepareStatement(query)){
             ps.setString(1, marca);
             try(ResultSet rs = ps.executeQuery()){
