@@ -1,0 +1,27 @@
+services:
+  postgres:                             #Host name/address se llamara asi postgres en pgadmin
+    image: postgres
+    restart: always
+    container_name: escuela-pg-min
+    environment:
+      POSTGRES_USER: postgres               #Username sera root en pgadmin
+      POSTGRES_PASSWORD: postgres           #Password sera root en pgadmin
+      POSTGRES_DB: demo1              #Maintenance database se llamara demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d demo1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "80:80"
+    depends_on:
+      - postgres
